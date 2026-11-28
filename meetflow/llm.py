@@ -33,6 +33,11 @@ Example: {"intent":"schedule","title":"Planning","requested_date":"2026-12-01","
 
 _RATE_LIMIT_TRIES = 3
 _INVALID_JSON_TRIES = 2
+_LAST_TOKENS_USED = 0
+
+
+def get_last_tokens_used() -> int:
+    return _LAST_TOKENS_USED
 
 
 def _parse_reply(reply: str) -> dict[str, Any]:
@@ -101,6 +106,8 @@ def _completion(client: OpenAI, messages: list[dict[str, str]]) -> Any:
 
 
 def extract_request(mail: Mapping[str, Any]) -> ExtractedRequest:
+    global _LAST_TOKENS_USED
+    _LAST_TOKENS_USED = 0
     client = OpenAI(
         api_key=config.GROQ_API_KEY,
         base_url="https://api.groq.com/openai/v1",
@@ -118,6 +125,8 @@ def extract_request(mail: Mapping[str, Any]) -> ExtractedRequest:
     validation_error: ValidationError | None = None
     for _ in range(_INVALID_JSON_TRIES):
         response = _completion(client, messages)
+        usage = getattr(response, "usage", None)
+        _LAST_TOKENS_USED += int(getattr(usage, "total_tokens", 0) or 0)
         raw_reply = response.choices[0].message.content or ""
         try:
             data = _parse_reply(raw_reply)

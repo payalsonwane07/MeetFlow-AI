@@ -15,7 +15,8 @@ AUDIT_PATH = PROJECT_ROOT / "logs" / "audit.jsonl"
 MAX_CONSECUTIVE_LLM_FAILURES = 3
 
 _SECRET_KEY = re.compile(
-    r"(?:api[_-]?key|token|password|passwd|secret|authorization|env_contents|^\.?env$)",
+    r"(?:api[_-]?key|(?<![A-Za-z])token(?![A-Za-z])|password|passwd|secret|"
+    r"authorization|env_contents|^\.?env$)",
     re.IGNORECASE,
 )
 _SECRET_PATTERNS = (

@@ -118,6 +118,18 @@ def _alternatives(
     return alternatives
 
 
+def _overlaps_weekday_busy_block(start: datetime, end: datetime) -> bool:
+    if start.weekday() not in (0, 1, 3, 4):
+        return False
+
+    for block_start, block_end in ((time(7), time(11)), (time(13), time(17))):
+        busy_start = datetime.combine(start.date(), block_start, tzinfo=start.tzinfo)
+        busy_end = datetime.combine(start.date(), block_end, tzinfo=start.tzinfo)
+        if start < busy_end and end > busy_start:
+            return True
+    return False
+
+
 def decide(
     mail: Mapping[str, Any],
     extracted: ExtractedRequest | None,
@@ -183,16 +195,21 @@ def decide(
         return Decision(action="NEED_APPROVAL", reason="Meeting duration exceeds 60 minutes.")
 
     requested_end = requested_start + timedelta(minutes=duration)
-    if not availability._inside_bookable_window(requested_start, requested_end):
+    requested_time = requested_start.timetz().replace(tzinfo=None)
+    if requested_time < time(7) or requested_time > time(21):
         return Decision(
             action="NEED_APPROVAL",
-            reason="Requested time is outside the bookable windows.",
+            reason="Requested time is outside the allowed hours.",
         )
 
-    if not availability.is_slot_free(requested_start, requested_end):
+    if (
+        requested_start.weekday() in (2, 5, 6)
+        or _overlaps_weekday_busy_block(requested_start, requested_end)
+        or not availability.is_slot_free(requested_start, requested_end)
+    ):
         return Decision(
             action="SUGGEST_ALTERNATIVES",
-            reason="Requested slot is busy.",
+            reason="Requested day or time is unavailable.",
             payload={"slots": _alternatives(requested_start, duration)},
         )
 

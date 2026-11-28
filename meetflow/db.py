@@ -111,6 +111,18 @@ def get_unprocessed_emails(
         return _rows_as_dicts(rows)
 
 
+def get_email_by_message_id(
+    message_id: str,
+    db_path: DatabasePath = DB_PATH,
+) -> dict[str, Any] | None:
+    with _connection(db_path) as connection:
+        row = connection.execute(
+            "SELECT * FROM emails WHERE message_id = ?",
+            (message_id,),
+        ).fetchone()
+        return dict(row) if row is not None else None
+
+
 def mark_email_status(
     email_id: int,
     status: str,

@@ -1,0 +1,7 @@
+To: rahul@team.example.com
+Subject: Alternative meeting times
+
+That time is unavailable. Here are some alternatives:
+- Thursday, 03 December at 11:00 IST
+- Thursday, 03 December at 11:30 IST
+- Thursday, 03 December at 12:00 IST

@@ -154,20 +154,51 @@ def test_rule_8_missing_invalid_past_or_conflicting_time_asks_for_clarification(
 
 
 @pytest.mark.parametrize(
-    ("requested_date", "duration"),
+    ("requested_date", "requested_time", "duration"),
     [
-        ("2026-12-01", 90),
-        ("2026-12-02", 30),
+        ("2026-12-01", "11:00", 90),
+        ("2026-12-01", "22:00", 30),
     ],
 )
-def test_rule_9_long_or_unbookable_slots_need_approval(
+def test_rule_9_long_or_out_of_hours_slots_need_approval(
     requested_date: str,
+    requested_time: str,
     duration: int,
 ) -> None:
-    request = _request(requested_date=requested_date, duration_minutes=duration)
+    request = _request(
+        requested_date=requested_date,
+        requested_time=requested_time,
+        duration_minutes=duration,
+    )
     result = decide(_mail(), request, {"person@example.com"}, NOW)
 
     assert result.action == "NEED_APPROVAL"
+
+
+@pytest.mark.parametrize(
+    ("requested_date", "requested_time"),
+    [
+        ("2026-12-02", "15:00"),
+        ("2026-12-05", "11:00"),
+        ("2026-12-01", "07:00"),
+        ("2026-12-01", "13:00"),
+    ],
+)
+def test_rule_10_unavailable_days_and_busy_blocks_suggest_alternatives(
+    requested_date: str,
+    requested_time: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(availability, "find_free_slots", lambda *args, **kwargs: [])
+    monkeypatch.setattr(availability, "suggest_alternatives", lambda *args, **kwargs: [])
+    result = decide(
+        _mail(),
+        _request(requested_date=requested_date, requested_time=requested_time),
+        {"person@example.com"},
+        NOW,
+    )
+
+    assert result.action == "SUGGEST_ALTERNATIVES"
 
 
 def test_rule_10_busy_slot_suggests_alternatives(
