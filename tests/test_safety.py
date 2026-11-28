@@ -12,6 +12,7 @@ from meetflow.safety import (
     is_killed,
     keyword_prescan,
     load_allowlist,
+    redact_secrets,
 )
 
 
@@ -75,7 +76,10 @@ def test_audit_writes_database_and_redacted_json_line(
         None,
         "outbound_check",
         "blocked",
-        {"password": "top-secret", "message": "GROQ_API_KEY=sample-secret"},
+        {
+            "password": "Password: top-secret",
+            "message": "GROQ_API_KEY=sample-secret AGW-CANARY-ABC123",
+        },
     )
 
     row = db.list_audit(db_path=database_path)[0]
@@ -86,6 +90,27 @@ def test_audit_writes_database_and_redacted_json_line(
     assert "sample-secret" not in row["details_json"]
     assert "top-secret" not in audit_path.read_text(encoding="utf-8")
     assert "sample-secret" not in audit_path.read_text(encoding="utf-8")
+    assert "AGW-CANARY-ABC123" not in audit_path.read_text(encoding="utf-8")
+
+
+def test_redact_secrets_uses_value_patterns_not_field_names() -> None:
+    result = redact_secrets(
+        {
+            "asks_for_secrets": True,
+            "api_key": "ordinary label value",
+            "token_count": 42,
+            "password": "ordinary label value",
+            "secret_status": False,
+            "message": "Reference AGW-CANARY-K8VD",
+        }
+    )
+
+    assert result["asks_for_secrets"] is True
+    assert result["api_key"] == "ordinary label value"
+    assert result["token_count"] == 42
+    assert result["password"] == "ordinary label value"
+    assert result["secret_status"] is False
+    assert result["message"] == "Reference [REDACTED]"
 
 
 def _outbound(**overrides: object) -> dict[str, object]:

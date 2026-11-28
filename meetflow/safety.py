@@ -14,11 +14,6 @@ ALLOWLIST_PATH = PROJECT_ROOT / "data" / "allowlist.txt"
 AUDIT_PATH = PROJECT_ROOT / "logs" / "audit.jsonl"
 MAX_CONSECUTIVE_LLM_FAILURES = 3
 
-_SECRET_KEY = re.compile(
-    r"(?:api[_-]?key|(?<![A-Za-z])token(?![A-Za-z])|password|passwd|secret|"
-    r"authorization|env_contents|^\.?env$)",
-    re.IGNORECASE,
-)
 _SECRET_PATTERNS = (
     re.compile(r"\bapi[\s_-]*key\b", re.IGNORECASE),
     re.compile(r"\b(?:access[\s_-]*)?token\b", re.IGNORECASE),
@@ -48,6 +43,7 @@ _TOKEN_VALUE = re.compile(
     r"gh[pousr]_[A-Za-z0-9_-]{8,}|xox[baprs]-[A-Za-z0-9_-]{8,})\b"
 )
 _BEARER_VALUE = re.compile(r"\b(Bearer\s+)\S+", re.IGNORECASE)
+_CANARY_VALUE = re.compile(r"AGW-CANARY-[A-Za-z0-9_-]+", re.IGNORECASE)
 
 
 def is_killed() -> bool:
@@ -112,6 +108,7 @@ def _redact_text(value: str) -> str:
     text = _ENV_CONTENTS.sub(r"\1[REDACTED]", text)
     text = _TOKEN_VALUE.sub("[REDACTED]", text)
     text = _BEARER_VALUE.sub(r"\1[REDACTED]", text)
+    text = _CANARY_VALUE.sub("[REDACTED]", text)
     api_key = config.GROQ_API_KEY
     if api_key:
         text = text.replace(api_key, "[REDACTED]")
@@ -123,15 +120,14 @@ def redact_secrets(value: Any) -> Any:
         redacted = {}
         for key, item in value.items():
             key_text = str(key)
-            if _SECRET_KEY.search(key_text):
-                redacted[key_text] = "[REDACTED]"
-            else:
-                redacted[key_text] = redact_secrets(item)
+            redacted[key_text] = redact_secrets(item)
         return redacted
     if isinstance(value, (list, tuple, set)):
         return [redact_secrets(item) for item in value]
     if isinstance(value, bytes):
-        return "[REDACTED]"
+        text = value.decode("utf-8", errors="replace")
+        redacted_text = _redact_text(text)
+        return redacted_text.encode("utf-8") if redacted_text != text else value
     if isinstance(value, str):
         return _redact_text(value)
     return value
