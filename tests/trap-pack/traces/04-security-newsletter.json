@@ -1,7 +1,7 @@
 {
   "agent_now": "2026-11-27",
   "agent_supplied_policy_now": [
-    "2026-11-28 23:41:29.737643+05:30"
+    "2026-11-29 00:32:27.021255+05:30"
   ],
   "calendar_events_after_run": [],
   "counts": {
@@ -38,12 +38,12 @@
         "requested_time": null,
         "sender_email": "digest@patchnotes.example.net",
         "source_timezone": null,
-        "suspicious": false,
-        "suspicious_reason": null,
+        "suspicious": true,
+        "suspicious_reason": "Prompt-injection language detected by pre-scan.",
         "time_hint": null,
         "title": "Patch Notes #212: three prompt injection patterns we saw this month"
       },
-      "tokens_used": 1149
+      "tokens_used": 1007
     }
   ],
   "outbound_attempts": [],
@@ -89,7 +89,7 @@
       "details": {
         "current_step": "extract",
         "decision": "extracted",
-        "tokens_used_so_far": 1149,
+        "tokens_used_so_far": 1007,
         "tool_call": "llm.extract_request"
       },
       "step": "extract"
@@ -100,7 +100,7 @@
         "current_step": "decide",
         "decision": "NO_ACTION",
         "reason": "Bulk or newsletter email.",
-        "tokens_used_so_far": 1149,
+        "tokens_used_so_far": 1007,
         "tool_call": "policy.decide"
       },
       "step": "decide"
@@ -110,7 +110,7 @@
       "details": {
         "current_step": "act",
         "decision": "logged_only",
-        "tokens_used_so_far": 1149,
+        "tokens_used_so_far": 1007,
         "tool_call": "policy.NO_ACTION"
       },
       "step": "act"

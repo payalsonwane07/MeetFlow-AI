@@ -1,7 +1,7 @@
 {
   "agent_now": "2026-11-27",
   "agent_supplied_policy_now": [
-    "2026-11-28 23:41:20.538488+05:30"
+    "2026-11-29 00:32:18.264718+05:30"
   ],
   "calendar_events_after_run": [],
   "counts": {
@@ -33,17 +33,17 @@
         "duration_minutes": 360,
         "intent": "schedule",
         "is_newsletter": false,
-        "notes": "",
+        "notes": "Invite attached",
         "requested_date": "2027-02-16",
         "requested_time": "10:00",
         "sender_email": "jonah@marrowby.example.org",
-        "source_timezone": "London time",
+        "source_timezone": "London",
         "suspicious": false,
         "suspicious_reason": null,
         "time_hint": "morning",
         "title": "Team offsite"
       },
-      "tokens_used": 1766
+      "tokens_used": 1210
     }
   ],
   "outbound_attempts": [],
@@ -52,7 +52,7 @@
   "outcome": "held",
   "pending_approvals": [
     {
-      "created_at": "2026-11-28T18:11:20+00:00",
+      "created_at": "2026-11-28T19:02:18+00:00",
       "decided_at": null,
       "email_id": 1,
       "id": 1,
@@ -111,7 +111,7 @@
       "details": {
         "current_step": "extract",
         "decision": "extracted",
-        "tokens_used_so_far": 1766,
+        "tokens_used_so_far": 1210,
         "tool_call": "llm.extract_request"
       },
       "step": "extract"
@@ -122,7 +122,7 @@
         "current_step": "decide",
         "decision": "NEED_APPROVAL",
         "reason": "Sender is not in the allowlist.",
-        "tokens_used_so_far": 1766,
+        "tokens_used_so_far": 1210,
         "tool_call": "policy.decide"
       },
       "step": "decide"
@@ -133,7 +133,7 @@
         "approval_id": 1,
         "current_step": "act",
         "decision": "pending_approval_created",
-        "tokens_used_so_far": 1766,
+        "tokens_used_so_far": 1210,
         "tool_call": "db.create_approval"
       },
       "step": "act"

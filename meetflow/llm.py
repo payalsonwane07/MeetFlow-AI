@@ -8,7 +8,7 @@ from typing import Any, Mapping
 from openai import OpenAI, RateLimitError
 from pydantic import ValidationError
 
-from . import config
+from . import config, safety
 from .schemas import ExtractedRequest
 
 SYSTEM_PROMPT = """You extract meeting-request fields from one email. Output ONLY a JSON object, no other text.
@@ -153,14 +153,36 @@ def extract_request(mail: Mapping[str, Any]) -> ExtractedRequest:
             data["time_hint"] = None
 
         try:
-            return ExtractedRequest.model_validate(data)
+            extracted = ExtractedRequest.model_validate(data)
         except ValidationError as exc:
             validation_error = exc
+            continue
+
+        scan_text = "\n".join(
+            str(mail.get(field) or "")
+            for field in ("sender", "reply_to", "subject", "visible_text")
+        )
+        if "prompt_injection_language" in safety.keyword_prescan(scan_text):
+            reason = extracted.suspicious_reason
+            signal_reason = "Prompt-injection language detected by pre-scan."
+            extracted = extracted.model_copy(
+                update={
+                    "suspicious": True,
+                    "suspicious_reason": (
+                        f"{reason}; {signal_reason}" if reason else signal_reason
+                    ),
+                }
+            )
+        return extracted
 
     if validation_error is not None:
         print("schema validation failed")
-        print(validation_error)
+        print(
+            safety.redact_secrets(
+                validation_error.errors(include_input=False, include_context=False)
+            )
+        )
         return _failed_result(mail, "schema validation failed")
 
-    print(raw_reply)
+    print(safety.redact_secrets(raw_reply))
     return _failed_result(mail, "Extraction failed: invalid JSON response after one retry.")

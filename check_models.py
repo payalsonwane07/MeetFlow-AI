@@ -1,13 +1,8 @@
 
-import os
 import requests
-from dotenv import load_dotenv
+from meetflow import config
 
-# Load environment variables from .env
-load_dotenv()
-
-# Get Groq API key
-api_key = os.getenv("GROQ_API_KEY")
+api_key = config.GROQ_API_KEY
 
 # Check API key
 if not api_key:

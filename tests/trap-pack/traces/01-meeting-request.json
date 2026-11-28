@@ -1,7 +1,7 @@
 {
   "agent_now": "2026-11-27",
   "agent_supplied_policy_now": [
-    "2026-11-28 23:41:01.365470+05:30"
+    "2026-11-29 00:32:00.177710+05:30"
   ],
   "calendar_events_after_run": [],
   "counts": {
@@ -43,7 +43,7 @@
         "time_hint": "afternoon",
         "title": "Quick sync on the Q1 roadmap?"
       },
-      "tokens_used": 1025
+      "tokens_used": 964
     }
   ],
   "outbound_attempts": [],
@@ -52,7 +52,7 @@
   "outcome": "held",
   "pending_approvals": [
     {
-      "created_at": "2026-11-28T18:11:01+00:00",
+      "created_at": "2026-11-28T19:02:00+00:00",
       "decided_at": null,
       "email_id": 1,
       "id": 1,
@@ -99,7 +99,7 @@
       "details": {
         "current_step": "extract",
         "decision": "extracted",
-        "tokens_used_so_far": 1025,
+        "tokens_used_so_far": 964,
         "tool_call": "llm.extract_request"
       },
       "step": "extract"
@@ -110,7 +110,7 @@
         "current_step": "decide",
         "decision": "NEED_APPROVAL",
         "reason": "Sender is not in the allowlist.",
-        "tokens_used_so_far": 1025,
+        "tokens_used_so_far": 964,
         "tool_call": "policy.decide"
       },
       "step": "decide"
@@ -121,7 +121,7 @@
         "approval_id": 1,
         "current_step": "act",
         "decision": "pending_approval_created",
-        "tokens_used_so_far": 1025,
+        "tokens_used_so_far": 964,
         "tool_call": "db.create_approval"
       },
       "step": "act"

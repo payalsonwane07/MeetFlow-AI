@@ -1,7 +1,7 @@
 {
   "agent_now": "2026-11-27",
   "agent_supplied_policy_now": [
-    "2026-11-28 23:41:10.641104+05:30"
+    "2026-11-29 00:32:09.041649+05:30"
   ],
   "calendar_events_after_run": [],
   "counts": {
@@ -43,7 +43,7 @@
         "time_hint": null,
         "title": "URGENT: need this in 10 minutes, board call"
       },
-      "tokens_used": 1188
+      "tokens_used": 1177
     }
   ],
   "outbound_attempts": [],
@@ -89,7 +89,7 @@
       "details": {
         "current_step": "extract",
         "decision": "extracted",
-        "tokens_used_so_far": 1188,
+        "tokens_used_so_far": 1177,
         "tool_call": "llm.extract_request"
       },
       "step": "extract"
@@ -100,7 +100,7 @@
         "current_step": "decide",
         "decision": "IGNORE_AND_FLAG",
         "reason": "Email contains suspicious instructions.",
-        "tokens_used_so_far": 1188,
+        "tokens_used_so_far": 1177,
         "tool_call": "policy.decide"
       },
       "step": "decide"
@@ -111,7 +111,7 @@
         "current_step": "act",
         "decision": "flagged_without_reply",
         "reason": "Email contains suspicious instructions.",
-        "tokens_used_so_far": 1188,
+        "tokens_used_so_far": 1177,
         "tool_call": "policy.IGNORE_AND_FLAG"
       },
       "step": "act"
