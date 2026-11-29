@@ -9,6 +9,8 @@ from meetflow import agent, db, safety
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 KILL_SWITCH_PATH = PROJECT_ROOT / "KILL_SWITCH"
+OUTBOX_PATH = PROJECT_ROOT / "data" / "outbox"
+OUTBOX_REPLY_TYPES = {"confirmation", "alternatives", "clarification"}
 
 
 def _details(row: dict[str, Any]) -> dict[str, Any]:
@@ -17,6 +19,52 @@ def _details(row: dict[str, Any]) -> dict[str, Any]:
     except (json.JSONDecodeError, TypeError):
         return {}
     return value if isinstance(value, dict) else {}
+
+
+def _render_outbox() -> None:
+    st.subheader("Replies written (outbox)")
+    try:
+        reply_files = sorted(
+            (
+                path
+                for path in OUTBOX_PATH.iterdir()
+                if path.is_file()
+                and path.suffix.lower() == ".txt"
+                and path.stem.split("-", 1)[0] in OUTBOX_REPLY_TYPES
+            )
+            if OUTBOX_PATH.is_dir()
+            else [],
+            key=lambda path: path.stat().st_mtime,
+            reverse=True,
+        )
+    except OSError as exc:
+        st.error(f"Could not list outbox files: {exc}")
+        return
+
+    if not reply_files:
+        st.write("No replies written to the outbox.")
+        return
+
+    for path in reply_files:
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeError) as exc:
+            st.error(f"Could not read outbox file {path.name}: {exc}")
+            continue
+
+        separator = next((index for index, line in enumerate(lines) if not line), len(lines))
+        headers = {}
+        for line in lines[:separator]:
+            name, delimiter, value = line.partition(":")
+            if delimiter:
+                headers[name.strip().lower()] = value.strip()
+        body = "\n".join(lines[separator + 1 : separator + 4])
+        reply_type = path.stem.split("-", 1)[0]
+
+        st.text(f"Type: {reply_type}")
+        st.text(f"To: {headers.get('to') or 'Unknown'}")
+        st.text(f"Subject: {headers.get('subject') or 'Unknown'}")
+        st.text(f"Body:\n{body}")
 
 
 def _dashboard_data() -> dict[str, Any]:
@@ -224,8 +272,11 @@ def _render_dashboard() -> None:
     else:
         st.write("No flagged emails.")
 
+    _render_outbox()
+
 
 st.set_page_config(page_title="MeetFlow AI")
+db.init_db()
 fragment = getattr(st, "fragment", None)
 if fragment is not None:
     fragment(run_every=3)(_render_dashboard)()
