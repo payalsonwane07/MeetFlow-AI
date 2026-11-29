@@ -1,3 +1,4 @@
+import argparse
 import shutil
 import time
 from pathlib import Path
@@ -45,4 +46,12 @@ def drip_emails(
 
 
 if __name__ == "__main__":
-    drip_emails()
+    parser = argparse.ArgumentParser(description="Copy demo emails into the inbox.")
+    parser.add_argument(
+        "--interval",
+        type=int,
+        default=20,
+        help="Seconds to wait between emails (default: 20).",
+    )
+    args = parser.parse_args()
+    drip_emails(interval_seconds=args.interval)
