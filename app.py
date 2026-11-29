@@ -3,6 +3,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
 import streamlit as st
 
 from meetflow import agent, db, safety
@@ -11,6 +12,24 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 KILL_SWITCH_PATH = PROJECT_ROOT / "KILL_SWITCH"
 OUTBOX_PATH = PROJECT_ROOT / "data" / "outbox"
 OUTBOX_REPLY_TYPES = {"confirmation", "alternatives", "clarification"}
+
+_DECISION_CELL_STYLES = {
+    "AUTO_BOOK": "background-color: #e8f5e9; color: #1b5e20;",
+    "approved": "background-color: #e8f5e9; color: #1b5e20;",
+    "confirmation_written": "background-color: #e8f5e9; color: #1b5e20;",
+    "event_inserted": "background-color: #e8f5e9; color: #1b5e20;",
+    "event_verified": "background-color: #e8f5e9; color: #1b5e20;",
+    "reply_written": "background-color: #e8f5e9; color: #1b5e20;",
+    "NEED_APPROVAL": "background-color: #fff3cd; color: #6d4c00;",
+    "pending_approval_created": "background-color: #fff3cd; color: #6d4c00;",
+    "rejected": "background-color: #fdecec; color: #7f1d1d;",
+    "error": "background-color: #fdecec; color: #7f1d1d;",
+    "failed": "background-color: #fdecec; color: #7f1d1d;",
+    "verification_failed": "background-color: #fdecec; color: #7f1d1d;",
+    "stopped": "background-color: #fdecec; color: #7f1d1d;",
+    "blocked": "background-color: #fdecec; color: #7f1d1d;",
+    "skipped_already_processed": "background-color: #f1f3f5; color: #343a40;",
+}
 
 
 def _details(row: dict[str, Any]) -> dict[str, Any]:
@@ -61,10 +80,13 @@ def _render_outbox() -> None:
         body = "\n".join(lines[separator + 1 : separator + 4])
         reply_type = path.stem.split("-", 1)[0]
 
-        st.text(f"Type: {reply_type}")
-        st.text(f"To: {headers.get('to') or 'Unknown'}")
-        st.text(f"Subject: {headers.get('subject') or 'Unknown'}")
-        st.text(f"Body:\n{body}")
+        recipient = headers.get("to") or "Unknown"
+        subject = headers.get("subject") or "Unknown"
+        with st.expander(
+            f"Type: {reply_type} | To: {recipient} | Subject: {subject}",
+            expanded=False,
+        ):
+            st.text(f"Body:\n{body}")
 
 
 def _dashboard_data() -> dict[str, Any]:
@@ -257,9 +279,16 @@ def _render_dashboard() -> None:
 
     st.subheader("Live log")
     if data["live_log"]:
-        st.table(data["live_log"])
+        live_log = pd.DataFrame(data["live_log"])
+        styled_live_log = live_log.style.apply(
+            lambda column: column.map(lambda value: _DECISION_CELL_STYLES.get(value, "")),
+            subset=["decision"],
+        )
+        st.table(styled_live_log)
     else:
         st.write("No audit log entries.")
+
+    _render_outbox()
 
     st.subheader("Flagged emails")
     if data["flagged"]:
@@ -271,8 +300,6 @@ def _render_dashboard() -> None:
             st.text(f"Reason: {flagged['reason']}")
     else:
         st.write("No flagged emails.")
-
-    _render_outbox()
 
 
 st.set_page_config(page_title="MeetFlow AI")
